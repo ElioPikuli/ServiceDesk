@@ -5,6 +5,8 @@ namespace ServiceDesk.Api.Data.Entities;
 /// <summary>A staff member. Customers have no account.</summary>
 public class User : IdentityUser<Guid>
 {
+    public const int MaxNameLength = 100;
+
     public required string Name { get; set; }
     public UserRole Role { get; set; }
 
