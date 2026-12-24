@@ -1,12 +1,31 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// These logs contain request addresses, and a customer's address contains their private token.
+// "None" also removes the address from the scope attached to every other log line.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
+
+builder.Services
+    .AddControllers(options =>
+        // Validation errors use the same field names as the JSON, such as "customerName".
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .AddJsonOptions(options =>
+    {
+        UseEnumNames(options.JsonSerializerOptions);
+        // Keeps internal type names out of error responses.
+        options.AllowInputFormatterExceptionMessages = false;
+    });
+// The OpenAPI document reads these options rather than the controllers' options.
+builder.Services.ConfigureHttpJsonOptions(options => UseEnumNames(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddPublicRateLimits();
 
 // The connection string is read when the context is first used, not at startup,
 // so tests can replace it with their own database.
@@ -29,11 +48,21 @@ if (args.Contains("--seed"))
 }
 
 // Errors and empty 4xx/5xx responses are returned as problem details.
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // A request the server cannot accept, such as one that is too large, is the sender's error.
+    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError,
+});
 app.UseStatusCodePages();
+app.UseRateLimiter();
 
 app.MapOpenApi();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+static void UseEnumNames(JsonSerializerOptions options) =>
+    options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
