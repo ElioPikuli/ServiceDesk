@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** Only the project skeleton exists: an API with a health check, a start page, a database and tests. No ticket features work yet.
+> **Status: early development.** The project skeleton, database tables and sample data exist. No ticket features work yet.
 
 ## Planned for the first version
 
@@ -25,10 +25,16 @@ A support ticket system for small businesses. Customers send requests, and staff
 
 You need the .NET 10 SDK, Node 24 and Docker.
 
-Start the database and the API:
+Start the database, create the tables and add invented sample data:
 
 ```bash
 docker compose up -d --wait
+dotnet run --project src/Api -- --seed
+```
+
+The seed command leaves a database that already has data unchanged. Then start the API:
+
+```bash
 dotnet run --project src/Api
 ```
 
@@ -41,6 +47,18 @@ npm run dev
 ```
 
 Open http://localhost:5173. The page shows whether the API and the database are connected. The API itself is at http://localhost:5080, with its OpenAPI document at `/openapi/v1.json`.
+
+To erase the local database and start again, run `docker compose down --volumes` and repeat the steps above.
+
+## Change the database
+
+After changing an entity, create a migration, review it, then apply it to the local database:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add DescribeTheChange --project src/Api --output-dir Data/Migrations
+dotnet ef database update --project src/Api
+```
 
 ## Run the tests
 
@@ -57,6 +75,6 @@ dotnet test
 | `src/Api` | ASP.NET Core API |
 | `web` | React front end |
 | `tests/IntegrationTests` | Tests that run the API against PostgreSQL |
-| `docs` | Design decisions |
+| `docs` | Design decisions and results |
 
 Screenshots and an architecture overview will be added as the app is built.

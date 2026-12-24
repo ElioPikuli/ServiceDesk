@@ -18,6 +18,16 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+// "dotnet run --project src/Api -- --seed" prepares a local database and exits.
+if (args.Contains("--seed"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var seeded = await DevSeed.RunAsync(
+        scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Environment);
+    Console.WriteLine(seeded ? "Seed data added." : "The database already has data. Nothing changed.");
+    return;
+}
+
 // Errors and empty 4xx/5xx responses are returned as problem details.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
