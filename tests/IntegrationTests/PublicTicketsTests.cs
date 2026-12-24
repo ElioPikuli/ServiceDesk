@@ -232,6 +232,21 @@ public sealed class PublicTicketsTests : IClassFixture<DatabaseFixture>, IDispos
         Assert.Single(ticket.Events);
     }
 
+    [Fact]
+    public async Task Oversized_request_is_refused_as_too_large()
+    {
+        // The in-memory server does not enforce size limits, so this uses the real one.
+        await using var api = new ApiFactory(_database.ConnectionString);
+        api.UseKestrel(0);
+        var form = Form();
+        form["description"] = new string('a', 70_000);
+
+        var response = await api.CreateClient().PostAsJsonAsync(Url, form);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
     private static Dictionary<string, string?> Form() => new()
     {
         ["customerName"] = "נועה כהן",

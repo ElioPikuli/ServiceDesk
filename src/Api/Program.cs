@@ -48,7 +48,13 @@ if (args.Contains("--seed"))
 }
 
 // Errors and empty 4xx/5xx responses are returned as problem details.
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // A request the server cannot accept, such as one that is too large, is the sender's error.
+    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError,
+});
 app.UseStatusCodePages();
 app.UseRateLimiter();
 
