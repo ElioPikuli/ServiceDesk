@@ -1,6 +1,6 @@
 namespace ServiceDesk.Api.Data.Entities;
 
-/// <summary>One change of status, priority or assignee.</summary>
+/// <summary>One change of status, priority, assignee or private link.</summary>
 public class TicketEvent
 {
     public Guid Id { get; set; }

@@ -10,4 +10,4 @@ public enum TicketStatus { New, InProgress, WaitingForCustomer, Resolved, Closed
 
 public enum AuthorType { Customer, Agent }
 
-public enum TicketEventType { StatusChanged, PriorityChanged, AssigneeChanged }
+public enum TicketEventType { StatusChanged, PriorityChanged, AssigneeChanged, LinkReplaced }

@@ -160,80 +160,29 @@ public static class DevSeed
             };
         }
 
-        public Story Status(User actor, TicketStatus status)
-        {
-            Tick();
-            AddEvent(actor, TicketEventType.StatusChanged, Ticket.Status.ToString(), status.ToString());
-            Ticket.Status = status;
-            Ticket.ClosedAt = status == TicketStatus.Closed ? _now : null;
-            return this;
-        }
+        public Story Status(User actor, TicketStatus status) =>
+            Then(() => Ticket.ChangeStatus(status, actor.Id, _now));
 
-        public Story Priority(User actor, TicketPriority priority)
-        {
-            Tick();
-            AddEvent(actor, TicketEventType.PriorityChanged, Ticket.Priority.ToString(), priority.ToString());
-            Ticket.Priority = priority;
-            return this;
-        }
+        public Story Priority(User actor, TicketPriority priority) =>
+            Then(() => Ticket.ChangePriority(priority, actor.Id, _now));
 
-        public Story Assign(User actor, User agent)
-        {
-            Tick();
-            AddEvent(actor, TicketEventType.AssigneeChanged, Ticket.AssignedAgentId?.ToString(), agent.Id.ToString());
-            Ticket.AssignedAgentId = agent.Id;
-            return this;
-        }
+        public Story Assign(User actor, User agent) =>
+            Then(() => Ticket.Assign(agent.Id, actor.Id, _now));
 
-        public Story Reply(User agent, string body)
-        {
-            AddMessage(agent, body, isInternal: false);
-            Ticket.UnansweredSince = null;
-            return this;
-        }
+        public Story Reply(User agent, string body) =>
+            Then(() => Ticket.AddStaffReply(body, agent.Id, _now));
 
-        public Story Note(User agent, string body)
-        {
-            AddMessage(agent, body, isInternal: true);
-            return this;
-        }
+        public Story Note(User agent, string body) =>
+            Then(() => Ticket.AddInternalNote(body, agent.Id, _now));
 
-        public Story CustomerReply(string body)
-        {
-            Tick();
-            Ticket.AddCustomerReply(body, _now);
-            return this;
-        }
+        public Story CustomerReply(string body) =>
+            Then(() => Ticket.AddCustomerReply(body, _now));
 
-        private void AddMessage(User author, string body, bool isInternal)
-        {
-            Tick();
-            Ticket.Messages.Add(new Message
-            {
-                Id = Guid.NewGuid(),
-                AuthorType = AuthorType.Agent,
-                AuthorId = author.Id,
-                Body = body,
-                IsInternal = isInternal,
-                CreatedAt = _now,
-            });
-        }
-
-        private void AddEvent(User actor, TicketEventType type, string? oldValue, string? newValue) =>
-            Ticket.Events.Add(new TicketEvent
-            {
-                Id = Guid.NewGuid(),
-                ActorId = actor.Id,
-                Type = type,
-                OldValue = oldValue,
-                NewValue = newValue,
-                CreatedAt = _now,
-            });
-
-        private void Tick()
+        private Story Then(Action step)
         {
             _now = _now.AddHours(2);
-            Ticket.UpdatedAt = _now;
+            step();
+            return this;
         }
     }
 }
