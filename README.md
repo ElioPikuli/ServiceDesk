@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The public API works: a customer can open a ticket, view it and reply. There are no screens or staff features yet.
+> **Status: early development.** The API lets a customer open a ticket, view it and reply, and lets staff log in. There are no screens yet, and staff cannot work on tickets yet.
 
 ## Planned for the first version
 
@@ -32,7 +32,7 @@ docker compose up -d --wait
 dotnet run --project src/Api -- --seed
 ```
 
-The seed command leaves a database that already has data unchanged. Then start the API:
+Run the seed command again after pulling new code: it adds new tables and leaves existing data unchanged. Then start the API:
 
 ```bash
 dotnet run --project src/Api
@@ -54,7 +54,19 @@ The sample tickets have fixed link tokens, `dev-ticket-1` to `dev-ticket-8`. Wit
 curl http://localhost:5080/api/public/tickets/dev-ticket-1
 ```
 
+The sample staff users are `admin@example.com`, `dana@example.com` and `yossi@example.com`, all with the password `local-dev-only`. A fourth, `ron@example.com`, is disabled.
+
 To erase the local database and start again, run `docker compose down --volumes` and repeat the steps above.
+
+## Create the first admin
+
+A real database starts without users. After its tables exist, create the first admin:
+
+```bash
+dotnet run --project src/Api -- --create-admin EMAIL "FULL NAME"
+```
+
+The command prints a temporary password once, and the admin must replace it at the first login. It does nothing if there is already an active admin.
 
 ## Change the database
 
