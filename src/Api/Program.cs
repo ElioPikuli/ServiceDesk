@@ -7,6 +7,10 @@ using ServiceDesk.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// These logs contain request addresses, and a customer's address contains their private token.
+// "None" also removes the address from the scope attached to every other log line.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
+
 builder.Services
     .AddControllers(options =>
         // Validation errors use the same field names as the JSON, such as "customerName".
