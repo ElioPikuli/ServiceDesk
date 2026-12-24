@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The project skeleton, database tables, sample data and status rules exist. No ticket features work yet.
+> **Status: early development.** The public API works: a customer can open a ticket, view it and reply. There are no screens or staff features yet.
 
 ## Planned for the first version
 
@@ -47,6 +47,12 @@ npm run dev
 ```
 
 Open http://localhost:5173. The page shows whether the API and the database are connected. The API itself is at http://localhost:5080, with its OpenAPI document at `/openapi/v1.json`.
+
+The sample tickets have fixed link tokens, `dev-ticket-1` to `dev-ticket-8`. With the API running, view one with:
+
+```bash
+curl http://localhost:5080/api/public/tickets/dev-ticket-1
+```
 
 To erase the local database and start again, run `docker compose down --volumes` and repeat the steps above.
 

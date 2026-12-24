@@ -68,3 +68,28 @@ Each entry gives the choice, the alternatives and the reason.
 - **Alternatives:** check the rules inside each endpoint, use a state machine library, or use a database trigger.
 - **Reason:** the rules can be read in one place and tested in milliseconds. There are only seven allowed changes, so a library would add more than it saves.
 - **Detail:** changing a status to itself is not a change, so it is refused and never recorded in the history.
+
+## 12. Customers get their own response types
+
+- **Choice:** the public API returns types that contain only what a customer may see, and the database query leaves internal notes out.
+- **Alternatives:** return the ticket entity and hide the private fields.
+- **Reason:** a field added to the ticket later stays private unless someone adds it here on purpose. A test compares the exact list of fields.
+
+## 13. A customer's reply locks the ticket
+
+- **Choice:** lock the ticket's database row for the moment it takes to save a customer's reply.
+- **Alternatives:** use the conflict check from entry 8 and ask the customer to send again.
+- **Reason:** a customer should not lose a message because an agent changed the ticket at the same time. The conflict check still protects edits by staff.
+
+## 14. Request limits are counted per network address
+
+- **Choice:** each address can open 10 tickets in 10 minutes, send 10 replies a minute and view 60 times a minute. IPv6 addresses are grouped by their /64 range.
+- **Alternatives:** a CAPTCHA, or stricter limits.
+- **Reason:** this stops simple flooding with nothing extra for customers to do. Many phones can share one address on a mobile network, so stricter limits would block real customers.
+- **Limitation:** the counts are kept in memory, so they restart with the app. Behind a hosting provider's proxy, the app must be told to trust the proxy's address header, or all customers will share one limit.
+
+## 15. ASP.NET Core's request log is turned off
+
+- **Choice:** turn off the log category that records each request's address.
+- **Alternatives:** keep it and remove the token from each line.
+- **Reason:** the address of a customer's ticket contains their private token. A hosting provider may keep its own request log, which must be checked before deploying.
