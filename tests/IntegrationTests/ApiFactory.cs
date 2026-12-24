@@ -9,7 +9,7 @@ namespace ServiceDesk.IntegrationTests;
 /// <summary>Runs the real API in memory against the given database.</summary>
 public class ApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
-    private const string AddressHeader = "X-Test-Address";
+    protected const string AddressHeader = "X-Test-Address";
 
     /// <summary>A client whose requests appear to come from the given network address.</summary>
     public HttpClient CreateClientFrom(string address)

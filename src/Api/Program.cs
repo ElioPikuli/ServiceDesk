@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using ServiceDesk.Api.Auth;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
 
@@ -13,8 +14,11 @@ builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.N
 
 builder.Services
     .AddControllers(options =>
+    {
+        options.Filters.Add<CsrfFilter>();
         // Validation errors use the same field names as the JSON, such as "customerName".
-        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    })
     .AddJsonOptions(options =>
     {
         UseEnumNames(options.JsonSerializerOptions);
@@ -25,7 +29,8 @@ builder.Services
 builder.Services.ConfigureHttpJsonOptions(options => UseEnumNames(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.AddPublicRateLimits();
+builder.Services.AddRateLimits();
+builder.Services.AddStaffLogin(builder.Environment);
 
 // The connection string is read when the context is first used, not at startup,
 // so tests can replace it with their own database.
@@ -57,9 +62,12 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 });
 app.UseStatusCodePages();
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapOpenApi();
-app.MapControllers();
+// Every controller needs a login unless it is marked [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
 
 app.Run();
