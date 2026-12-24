@@ -5,4 +5,5 @@ Facts recorded as they happen.
 | Date | Step | Result |
 | --- | --- | --- |
 | 2026-12-24 | Phase 1, step 1: skeleton | 3 integration tests pass in CI |
-| 2026-12-24 | Phase 1, step 2: data model | 18 integration tests pass locally |
+| 2026-12-24 | Phase 1, step 2: data model | 18 integration tests pass in CI |
+| 2026-12-24 | Phase 1, step 3: status rules | 35 unit and 18 integration tests pass locally |

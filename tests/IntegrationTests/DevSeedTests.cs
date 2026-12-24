@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting.Internal;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
 using ServiceDesk.Api.Data.Entities;
+using ServiceDesk.Api.Tickets;
 
 namespace ServiceDesk.IntegrationTests;
 
@@ -38,9 +39,17 @@ public class DevSeedTests(DatabaseFixture database) : IClassFixture<DatabaseFixt
 
         Assert.All(tickets, ticket =>
         {
-            var lastStatus = ticket.Events.Where(e => e.Type == TicketEventType.StatusChanged)
-                .OrderBy(e => e.CreatedAt).LastOrDefault()?.NewValue ?? nameof(TicketStatus.New);
-            Assert.Equal(ticket.Status.ToString(), lastStatus);
+            // Replaying the history from New must follow the rules and end at the current status.
+            var status = TicketStatus.New;
+            foreach (var change in ticket.Events.Where(e => e.Type == TicketEventType.StatusChanged)
+                .OrderBy(e => e.CreatedAt))
+            {
+                var next = Enum.Parse<TicketStatus>(change.NewValue!);
+                Assert.Equal(status.ToString(), change.OldValue);
+                Assert.True(StatusRules.CanChange(status, next));
+                status = next;
+            }
+            Assert.Equal(ticket.Status, status);
 
             var lastPublic = ticket.Messages.Where(m => !m.IsInternal).MaxBy(m => m.CreatedAt);
             Assert.Equal(lastPublic?.AuthorType != AuthorType.Agent, ticket.UnansweredSince is not null);

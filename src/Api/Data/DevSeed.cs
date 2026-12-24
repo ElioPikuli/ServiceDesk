@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data.Entities;
+using ServiceDesk.Api.Tickets;
 
 namespace ServiceDesk.Api.Data;
 
@@ -200,8 +201,9 @@ public static class DevSeed
         {
             AddMessage(null, body, isInternal: false);
             Ticket.UnansweredSince ??= _now;
-            if (Ticket.Status is TicketStatus.WaitingForCustomer or TicketStatus.Resolved)
-                ChangeStatus(null, TicketStatus.InProgress);
+            var next = StatusRules.AfterCustomerReply(Ticket.Status);
+            if (next != Ticket.Status)
+                ChangeStatus(null, next);
             return this;
         }
 
