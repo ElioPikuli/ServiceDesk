@@ -129,3 +129,33 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** store the keys that protect login cookies in PostgreSQL, without extra encryption.
 - **Alternatives:** files on the server, or a separate key service.
 - **Reason:** staff stay logged in when the app restarts, on any host. The cost is that someone who can read the database or a backup could forge a login, so both must be kept private. Encrypting the keys can be reconsidered when choosing a host.
+
+## 22. Every staff change says which version of the ticket it is based on
+
+- **Choice:** the request carries the version the agent was looking at, and is refused if the ticket has changed since. This includes replies and notes.
+- **Alternatives:** check only edits, and always accept replies.
+- **Reason:** if a customer writes while an agent is typing, accepting the reply would mark a message as answered that the agent never saw. The front end must keep the agent's text when this happens.
+
+## 23. "Send and wait for customer" is one request
+
+- **Choice:** a reply can also move the ticket to Waiting for customer, passing through In progress when the rules need it. Both steps appear in the history.
+- **Alternatives:** two requests, or changing the status after every reply.
+- **Reason:** agents don't have to remember a second step, the status rules still hold, and a failure cannot leave only half of it done.
+
+## 24. A ticket leaves the waiting line when nobody owes a reply
+
+- **Choice:** `UnansweredSince` is cleared by a staff reply, and also when staff set Waiting for customer, Resolved or Closed.
+- **Alternatives:** clear it only when staff write a reply.
+- **Reason:** staff sometimes answer by phone. Otherwise a ticket resolved that way would stay at the top of the list for good.
+
+## 25. Replacing a private link is recorded
+
+- **Choice:** staff can create a new link for an open ticket. The old one stops working at once, and the history shows who did it.
+- **Alternatives:** keep both links working, or leave it out of the history.
+- **Reason:** a lost link may be in the wrong hands, and an agent should be able to see why a customer's old link stopped working.
+
+## 26. The API sends the statuses a ticket can move to
+
+- **Choice:** ticket details include `nextStatuses`, worked out from the status rules.
+- **Alternatives:** repeat the rules in the front end.
+- **Reason:** the rules stay in one place, and the screen cannot offer a change that the API would refuse.

@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The API lets a customer open a ticket, view it and reply, and lets staff log in. There are no screens yet, and staff cannot work on tickets yet.
+> **Status: early development.** The API lets customers open, view and answer tickets, and lets staff log in and handle them. There are no screens yet, and staff users cannot be managed yet.
 
 ## Planned for the first version
 

@@ -15,6 +15,10 @@ public static class StatusRules
         _ => false,
     };
 
+    /// <summary>The statuses staff can choose next, so the front end needs no copy of the rules.</summary>
+    public static IReadOnlyList<TicketStatus> NextStatuses(TicketStatus from) =>
+        [.. Enum.GetValues<TicketStatus>().Where(to => CanChange(from, to))];
+
     /// <summary>Closed tickets accept no messages, notes or changes.</summary>
     public static bool IsReadOnly(TicketStatus status) => status == TicketStatus.Closed;
 
