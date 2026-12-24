@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data.Entities;
-using ServiceDesk.Api.Tickets;
 
 namespace ServiceDesk.Api.Data;
 
@@ -164,7 +163,9 @@ public static class DevSeed
         public Story Status(User actor, TicketStatus status)
         {
             Tick();
-            ChangeStatus(actor, status);
+            AddEvent(actor, TicketEventType.StatusChanged, Ticket.Status.ToString(), status.ToString());
+            Ticket.Status = status;
+            Ticket.ClosedAt = status == TicketStatus.Closed ? _now : null;
             return this;
         }
 
@@ -199,40 +200,30 @@ public static class DevSeed
 
         public Story CustomerReply(string body)
         {
-            AddMessage(null, body, isInternal: false);
-            Ticket.UnansweredSince ??= _now;
-            var next = StatusRules.AfterCustomerReply(Ticket.Status);
-            if (next != Ticket.Status)
-                ChangeStatus(null, next);
+            Tick();
+            Ticket.AddCustomerReply(body, _now);
             return this;
         }
 
-        private void ChangeStatus(User? actor, TicketStatus status)
-        {
-            AddEvent(actor, TicketEventType.StatusChanged, Ticket.Status.ToString(), status.ToString());
-            Ticket.Status = status;
-            Ticket.ClosedAt = status == TicketStatus.Closed ? _now : null;
-        }
-
-        private void AddMessage(User? author, string body, bool isInternal)
+        private void AddMessage(User author, string body, bool isInternal)
         {
             Tick();
             Ticket.Messages.Add(new Message
             {
                 Id = Guid.NewGuid(),
-                AuthorType = author is null ? AuthorType.Customer : AuthorType.Agent,
-                AuthorId = author?.Id,
+                AuthorType = AuthorType.Agent,
+                AuthorId = author.Id,
                 Body = body,
                 IsInternal = isInternal,
                 CreatedAt = _now,
             });
         }
 
-        private void AddEvent(User? actor, TicketEventType type, string? oldValue, string? newValue) =>
+        private void AddEvent(User actor, TicketEventType type, string? oldValue, string? newValue) =>
             Ticket.Events.Add(new TicketEvent
             {
                 Id = Guid.NewGuid(),
-                ActorId = actor?.Id,
+                ActorId = actor.Id,
                 Type = type,
                 OldValue = oldValue,
                 NewValue = newValue,

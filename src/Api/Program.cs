@@ -1,10 +1,24 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options =>
+        // Validation errors use the same field names as the JSON, such as "customerName".
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .AddJsonOptions(options =>
+    {
+        UseEnumNames(options.JsonSerializerOptions);
+        // Keeps internal type names out of error responses.
+        options.AllowInputFormatterExceptionMessages = false;
+    });
+// The OpenAPI document reads these options rather than the controllers' options.
+builder.Services.ConfigureHttpJsonOptions(options => UseEnumNames(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
@@ -37,3 +51,6 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+static void UseEnumNames(JsonSerializerOptions options) =>
+    options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));

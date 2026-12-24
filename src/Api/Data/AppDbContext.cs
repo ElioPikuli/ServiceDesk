@@ -40,11 +40,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             ticket.HasIndex(t => t.TokenHash).IsUnique();
             ticket.HasIndex(t => t.UnansweredSince);
 
-            ticket.Property(t => t.CustomerName).HasMaxLength(100);
-            ticket.Property(t => t.Email).HasMaxLength(254);
-            ticket.Property(t => t.Phone).HasMaxLength(30);
-            ticket.Property(t => t.Subject).HasMaxLength(200);
-            ticket.Property(t => t.Description).HasMaxLength(5000);
+            ticket.Property(t => t.CustomerName).HasMaxLength(TicketLimits.CustomerName);
+            ticket.Property(t => t.Email).HasMaxLength(TicketLimits.Email);
+            ticket.Property(t => t.Phone).HasMaxLength(TicketLimits.Phone);
+            ticket.Property(t => t.Subject).HasMaxLength(TicketLimits.Subject);
+            ticket.Property(t => t.Description).HasMaxLength(TicketLimits.Description);
             ticket.Property(t => t.Version).IsRowVersion();
 
             ticket.HasOne(t => t.AssignedAgent).WithMany()
@@ -62,7 +62,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<Message>(message =>
         {
             message.HasIndex(m => new { m.TicketId, m.CreatedAt });
-            message.Property(m => m.Body).HasMaxLength(5000);
+            message.Property(m => m.Body).HasMaxLength(TicketLimits.MessageBody);
             message.HasOne(m => m.Author).WithMany()
                 .HasForeignKey(m => m.AuthorId).OnDelete(DeleteBehavior.Restrict);
 

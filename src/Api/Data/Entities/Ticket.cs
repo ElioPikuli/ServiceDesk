@@ -1,3 +1,5 @@
+using ServiceDesk.Api.Tickets;
+
 namespace ServiceDesk.Api.Data.Entities;
 
 public class Ticket
@@ -36,4 +38,28 @@ public class Ticket
 
     public List<Message> Messages { get; } = [];
     public List<TicketEvent> Events { get; } = [];
+
+    /// <summary>Adds a customer's reply and makes the status change that follows from it.</summary>
+    /// <exception cref="InvalidOperationException">The ticket is closed.</exception>
+    public void AddCustomerReply(string body, DateTimeOffset now)
+    {
+        var newStatus = StatusRules.AfterCustomerReply(Status);
+
+        Messages.Add(new Message { AuthorType = AuthorType.Customer, Body = body, CreatedAt = now });
+        if (newStatus != Status)
+        {
+            Events.Add(new TicketEvent
+            {
+                Type = TicketEventType.StatusChanged,
+                OldValue = Status.ToString(),
+                NewValue = newStatus.ToString(),
+                CreatedAt = now,
+            });
+            Status = newStatus;
+        }
+
+        // Keeps the time of the first unanswered message, so writing again doesn't lose the place in line.
+        UnansweredSince ??= now;
+        UpdatedAt = now;
+    }
 }
