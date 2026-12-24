@@ -21,6 +21,7 @@ builder.Services
 builder.Services.ConfigureHttpJsonOptions(options => UseEnumNames(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddPublicRateLimits();
 
 // The connection string is read when the context is first used, not at startup,
 // so tests can replace it with their own database.
@@ -45,6 +46,7 @@ if (args.Contains("--seed"))
 // Errors and empty 4xx/5xx responses are returned as problem details.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRateLimiter();
 
 app.MapOpenApi();
 app.MapControllers();

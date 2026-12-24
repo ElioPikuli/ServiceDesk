@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
@@ -11,10 +12,12 @@ namespace ServiceDesk.Api.PublicTickets;
 [ApiController]
 [Route("api/public/tickets")]
 [RequestSizeLimit(64 * 1024)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class PublicTicketsController(AppDbContext db) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting(PublicRateLimits.OpenTicket)]
     [ProducesResponseType<OpenTicketResponse>(StatusCodes.Status201Created, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> Open(OpenTicketRequest request, CancellationToken cancellationToken)
@@ -41,6 +44,7 @@ public class PublicTicketsController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{token}")]
+    [EnableRateLimiting(PublicRateLimits.ViewTicket)]
     [ProducesResponseType<PublicTicketResponse>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Get(string token, CancellationToken cancellationToken)
@@ -51,6 +55,7 @@ public class PublicTicketsController(AppDbContext db) : ControllerBase
 
     /// <summary>Adds a customer reply and returns the updated ticket.</summary>
     [HttpPost("{token}/messages")]
+    [EnableRateLimiting(PublicRateLimits.Reply)]
     [ProducesResponseType<PublicTicketResponse>(StatusCodes.Status201Created, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
