@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Data.Entities;
@@ -7,11 +8,14 @@ namespace ServiceDesk.Api.Data;
 // IdentityUserContext rather than IdentityDbContext: roles are a column on User,
 // so the separate role tables are not needed.
 public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityUserContext<User, Guid>(options)
+    : IdentityUserContext<User, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<TicketEvent> TicketEvents => Set<TicketEvent>();
+
+    /// <summary>The keys that protect login cookies, kept so a restart doesn't log staff out.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -27,7 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.Entity<User>(user =>
         {
-            user.Property(u => u.Name).HasMaxLength(100);
+            user.Property(u => u.Name).HasMaxLength(User.MaxNameLength);
             user.HasIndex(u => u.NormalizedEmail).IsUnique();
         });
 

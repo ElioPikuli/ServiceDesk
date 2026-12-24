@@ -15,6 +15,7 @@ public sealed class RateLimitTests(DatabaseFixture database) : IClassFixture<Dat
     [InlineData("open", 10)]
     [InlineData("view", 60)]
     [InlineData("reply", 10)]
+    [InlineData("login", 10)]
     public async Task Requests_over_the_limit_are_refused_for_that_address_only(string action, int limit)
     {
         var client = _api.CreateClientFrom("203.0.113.1");
@@ -47,6 +48,7 @@ public sealed class RateLimitTests(DatabaseFixture database) : IClassFixture<Dat
     {
         "open" => client.PostAsJsonAsync(Url, new { }),
         "view" => client.GetAsync($"{Url}/unknown"),
+        "login" => client.PostAsJsonAsync("/api/auth/login", new { }),
         _ => client.PostAsJsonAsync($"{Url}/unknown/messages", new { body = "שלום" }),
     };
 }

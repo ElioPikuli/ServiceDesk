@@ -13,5 +13,5 @@ public class AddressKeyTests
     public void Addresses_of_one_connection_share_a_limit(string first, string second, bool same) =>
         Assert.Equal(same, Key(first) == Key(second));
 
-    private static string Key(string address) => PublicRateLimits.AddressKey(IPAddress.Parse(address));
+    private static string Key(string address) => RateLimits.AddressKey(IPAddress.Parse(address));
 }

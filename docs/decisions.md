@@ -93,3 +93,39 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** turn off the log category that records each request's address.
 - **Alternatives:** keep it and remove the token from each line.
 - **Reason:** the address of a customer's ticket contains their private token. A hosting provider may keep its own request log, which must be checked before deploying.
+
+## 16. Staff log in with a cookie that is checked on every request
+
+- **Choice:** an HTTP-only, same-site cookie that ends after 12 hours without use. Each request reads the user from the database again.
+- **Alternatives:** a token kept by the page's scripts, or trusting the cookie until it ends.
+- **Reason:** scripts cannot steal the cookie, and disabling an agent or changing a role or password takes effect on the next request. The cost is one small query per request.
+
+## 17. Changes need a CSRF token
+
+- **Choice:** login and `GET /api/auth/me` return a token, which the front end sends in the `X-CSRF-Token` header with every change.
+- **Alternatives:** rely only on the same-site cookie.
+- **Reason:** the same-site setting already blocks most forged requests, and the token still protects where it doesn't. Login itself needs no token, because it accepts only JSON, which another website cannot send here.
+
+## 18. Every controller needs a login unless marked otherwise
+
+- **Choice:** login is the default, and public endpoints are marked `[AllowAnonymous]`.
+- **Alternatives:** mark each staff endpoint as protected.
+- **Reason:** forgetting the mark then blocks an endpoint instead of exposing it. A test compares the exact list of public endpoints.
+
+## 19. A refused login never says why
+
+- **Choice:** the same answer for a wrong password, an unknown email, a disabled user and a locked account. Ten wrong passwords lock an account for five minutes.
+- **Alternatives:** a specific message for each case.
+- **Reason:** specific messages reveal which emails have accounts. The cost is that someone could lock an agent out on purpose for a few minutes.
+
+## 20. Passwords need 12 characters and nothing else
+
+- **Choice:** a minimum length, with no rules about digits or symbols. Temporary passwords are random and must be replaced at the first login.
+- **Alternatives:** shorter passwords with required character types.
+- **Reason:** length protects better, and such rules lead to predictable passwords.
+
+## 21. Login keys are kept in the database
+
+- **Choice:** store the keys that protect login cookies in PostgreSQL, without extra encryption.
+- **Alternatives:** files on the server, or a separate key service.
+- **Reason:** staff stay logged in when the app restarts, on any host. The cost is that someone who can read the database or a backup could forge a login, so both must be kept private. Encrypting the keys can be reconsidered when choosing a host.

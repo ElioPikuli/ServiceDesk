@@ -10,13 +10,16 @@ namespace ServiceDesk.Api.Common;
 /// Limits how many requests one address can send. Many phones can share an address on a
 /// mobile network, so the limits are well above what one person needs.
 /// </summary>
-public static class PublicRateLimits
+public static class RateLimits
 {
     public const string OpenTicket = "open-ticket";
     public const string ViewTicket = "view-ticket";
     public const string Reply = "reply";
 
-    public static IServiceCollection AddPublicRateLimits(this IServiceCollection services) =>
+    /// <summary>For everything that checks a password.</summary>
+    public const string Password = "password";
+
+    public static IServiceCollection AddRateLimits(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -33,6 +36,7 @@ public static class PublicRateLimits
             AddLimit(options, OpenTicket, requests: 10, TimeSpan.FromMinutes(10));
             AddLimit(options, ViewTicket, requests: 60, TimeSpan.FromMinutes(1));
             AddLimit(options, Reply, requests: 10, TimeSpan.FromMinutes(1));
+            AddLimit(options, Password, requests: 10, TimeSpan.FromMinutes(1));
         });
 
     /// <summary>The part of an address that identifies one connection to the internet.</summary>

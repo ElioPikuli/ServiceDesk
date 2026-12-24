@@ -63,6 +63,20 @@ public class SafeLoggingTests(DatabaseFixture database) : IClassFixture<Database
         AssertNothingPrivate(logs, token);
     }
 
+    [Fact]
+    public async Task Logins_are_logged_without_the_email_or_password()
+    {
+        var logs = new LogRecorder();
+        await using var api = CreateApi(database.ConnectionString, logs);
+        var client = api.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/login",
+            new { email = "private-email@example.com", password = "private-password" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        AssertNothingPrivate(logs, AccessToken.Create());
+    }
+
     // Logs more than the app normally does, so the test also covers a raised log level.
     private static WebApplicationFactory<Program> CreateApi(string connectionString, LogRecorder logs) =>
         new ApiFactory(connectionString).WithWebHostBuilder(builder =>
