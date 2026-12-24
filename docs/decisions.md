@@ -61,3 +61,10 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** the app never changes the database structure when it starts. Only the local seed command applies migrations by itself.
 - **Alternatives:** apply migrations at every start.
 - **Reason:** in production, a backup and a review must come before a change to the tables.
+
+## 11. Status rules live in one plain class
+
+- **Choice:** `StatusRules` has no database or web code. Any code that changes a status must ask it first.
+- **Alternatives:** check the rules inside each endpoint, use a state machine library, or use a database trigger.
+- **Reason:** the rules can be read in one place and tested in milliseconds. There are only seven allowed changes, so a library would add more than it saves.
+- **Detail:** changing a status to itself is not a change, so it is refused and never recorded in the history.

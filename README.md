@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The project skeleton, database tables and sample data exist. No ticket features work yet.
+> **Status: early development.** The project skeleton, database tables, sample data and status rules exist. No ticket features work yet.
 
 ## Planned for the first version
 
@@ -62,10 +62,16 @@ dotnet ef database update --project src/Api
 
 ## Run the tests
 
-Docker must be running, because the tests start their own PostgreSQL container.
+Docker must be running, because the integration tests start their own PostgreSQL container.
 
 ```bash
 dotnet test
+```
+
+The unit tests alone need no Docker:
+
+```bash
+dotnet test tests/UnitTests
 ```
 
 ## Project layout
@@ -74,6 +80,7 @@ dotnet test
 | --- | --- |
 | `src/Api` | ASP.NET Core API |
 | `web` | React front end |
+| `tests/UnitTests` | Fast tests of the rules, without a database |
 | `tests/IntegrationTests` | Tests that run the API against PostgreSQL |
 | `docs` | Design decisions and results |
 
