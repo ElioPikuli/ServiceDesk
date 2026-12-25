@@ -274,3 +274,10 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** `docker compose up` uses the development environment, with sample data and logins without HTTPS.
 - **Alternatives:** production settings, with a certificate for the local computer.
 - **Reason:** it is meant for trying the app. In production, login works only over HTTPS and sample data is refused.
+
+## 46. Phone numbers have exactly 10 digits, and emails are in English letters
+
+- **Choice:** a phone number must have 10 digits and start with 0. The form turns `+972` into `0`. An email needs English letters and a domain with a dot. The form checks a field when the customer leaves it, and the API checks everything again.
+- **Alternatives:** accept any length and any letters.
+- **Reason:** the phone number is how staff tell a customer about an answer, so a missing digit means they cannot be reached.
+- **Cost:** landlines such as 03-1234567 have 9 digits and are refused, and so are foreign numbers. Customers must give a mobile number, or a 10-digit number that starts with 07.
