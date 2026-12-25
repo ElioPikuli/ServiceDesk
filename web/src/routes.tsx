@@ -1,6 +1,9 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { t } from './i18n'
 import { CrashPage } from './pages/CrashPage'
+import { CustomerTicketPage } from './pages/customer/CustomerTicketPage'
+import { NewTicketPage } from './pages/customer/NewTicketPage'
+import { TicketSentPage } from './pages/customer/TicketSentPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { PublicLayout } from './pages/PublicLayout'
@@ -23,8 +26,9 @@ export const router = createBrowserRouter([
       {
         Component: PublicLayout,
         children: [
-          { path: paths.newTicket, element: <PlaceholderPage title={t.pages.newTicket} /> },
-          { path: paths.customerTicket, element: <PlaceholderPage title={t.pages.customerTicket} /> },
+          { path: paths.newTicket, Component: NewTicketPage },
+          { path: paths.ticketSent, Component: TicketSentPage },
+          { path: paths.customerTicket, Component: CustomerTicketPage },
           ...devRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],
