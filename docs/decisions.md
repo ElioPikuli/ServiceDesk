@@ -183,3 +183,33 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** a test tries every endpoint as an anonymous visitor, a customer, an agent and an admin, and fails if an endpoint is missing from its table.
 - **Alternatives:** permission tests next to each feature.
 - **Reason:** a new endpoint cannot be added without deciding who may use it.
+
+## 31. The front end uses few libraries
+
+- **Choice:** React and React Router only. Styles are plain CSS, the interface text is one typed file, and requests use the browser's own `fetch`.
+- **Alternatives:** a component library, a translation library and a library for loading data.
+- **Reason:** the app has few screens, and I can explain every part of it. A component library would also need extra care for right-to-left text.
+
+## 32. Styles follow the reading direction
+
+- **Choice:** CSS uses "start" and "end" instead of "left" and "right", and is written for phones first.
+- **Alternatives:** separate styles for right-to-left.
+- **Reason:** the same styles will work when English is added.
+
+## 33. Pages hide what a user may not do, and the API decides
+
+- **Choice:** staff pages send visitors to login and show agents a "no permission" page, but every check is repeated by the API.
+- **Alternatives:** rely on the front end.
+- **Reason:** code in the browser can be changed by anyone, so there it is only a convenience.
+
+## 34. Errors are explained in our own words
+
+- **Choice:** one function turns each kind of error into a Hebrew sentence. The API's English messages are never shown.
+- **Alternatives:** translate the messages in the API.
+- **Reason:** the text stays in one language file, and the API doesn't depend on the interface language.
+
+## 35. Customers' addresses are kept from other websites
+
+- **Choice:** pages tell the browser never to send their address to other sites, and ask search engines not to list them.
+- **Alternatives:** the browser's default behaviour.
+- **Reason:** a customer's address contains their private token.

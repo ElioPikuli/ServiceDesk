@@ -1,0 +1,283 @@
+/* Page frame */
+
+.skip-link {
+  position: absolute;
+  inset-block-start: -10rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.skip-link:focus {
+  inset-block-start: 0.5rem;
+}
+
+.header {
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+}
+
+.header-content,
+.main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.wide .header-content,
+.wide .main {
+  max-width: 72rem;
+}
+
+.header-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  padding-block: 0.25rem;
+}
+
+.header-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-block-end: 3px solid transparent;
+  text-decoration: none;
+}
+
+.nav a[aria-current='page'] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+  color: var(--text-muted);
+}
+
+.main {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1.5rem 3rem;
+}
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button-primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.button-secondary {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--field-line);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--background);
+}
+
+.button-danger {
+  color: #fff;
+  background: var(--danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-strong);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* On a phone, buttons in a row take the full width and are easy to reach. */
+@media (max-width: 30rem) {
+  .button-row .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Fields */
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field-optional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.field-hint {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.field-error {
+  font-size: 0.95rem;
+  color: var(--danger);
+}
+
+/* 1rem text also stops iPhones from zooming in when a field is tapped. */
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  background: var(--surface);
+}
+
+.field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+/* Emails and phone numbers are written left to right, but line up with the Hebrew fields. */
+.field input[dir='ltr'] {
+  text-align: right;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* Messages */
+
+.alert {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+
+.alert-error {
+  color: #7a1a14;
+  background: #fdf0ef;
+  border-color: #e3b4b0;
+}
+
+.alert-success {
+  color: #14532f;
+  background: #edf7f1;
+  border-color: #a9d3ba;
+}
+
+.alert-info {
+  color: #173f5b;
+  background: #edf4f9;
+  border-color: #adcade;
+}
+
+/* Appears only after a moment, so fast answers don't flicker. */
+.loading {
+  color: var(--text-muted);
+  animation: appear 0.2s 0.4s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Labels */
+
+.label {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.label-new {
+  color: #173f5b;
+  background: #d6e7f3;
+}
+
+.label-inprogress {
+  color: #6b3f00;
+  background: #fbe6c4;
+}
+
+.label-waitingforcustomer {
+  color: #4b3278;
+  background: #e6def5;
+}
+
+.label-resolved {
+  color: #14532f;
+  background: #d3ecdd;
+}
+
+.label-closed,
+.label-normal,
+.label-low {
+  color: #3f4b56;
+  background: #e3e8ec;
+}
+
+.label-high {
+  color: #7a1a14;
+  background: #f8d9d6;
+}
