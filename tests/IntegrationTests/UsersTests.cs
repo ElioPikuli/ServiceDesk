@@ -73,6 +73,7 @@ public sealed class UsersTests : IClassFixture<DatabaseFixture>, IAsyncLifetime
     [InlineData("name", " ")]
     [InlineData("name", null)]
     [InlineData("email", "not-an-email")]
+    [InlineData("email", "דנה@example.com")]
     [InlineData("role", null)]
     public async Task Invalid_new_user_is_refused(string field, string? value)
     {

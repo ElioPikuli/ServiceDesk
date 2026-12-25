@@ -8,7 +8,7 @@ import { SelectField, TextAreaField, TextField } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { t } from '../../i18n'
 import { paths } from '../../paths'
-import { checkEmail, checkPhone, checkText, cleanContact, limits } from '../../validation'
+import { checkEmail, checkPhone, checkText, cleanContact, cleanPhone, limits } from '../../validation'
 
 type FieldName = keyof OpenTicketRequest
 type Values = Record<FieldName, string>
@@ -30,6 +30,7 @@ export function NewTicketPage() {
   const navigate = useNavigate()
   const form = useRef<HTMLFormElement>(null)
   const [values, setValues] = useState(emptyForm)
+  /** Has an entry for every field that was checked, even if nothing was wrong with it. */
   const [errors, setErrors] = useState<Errors>({})
   const [sendError, setSendError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -47,8 +48,12 @@ export function NewTicketPage() {
 
   function change(name: FieldName, value: string) {
     setValues({ ...values, [name]: value })
-    // A field is first checked on sending. After that, its error goes away as soon as it is fixed.
-    if (errors[name]) setErrors({ ...errors, [name]: checks[name](value) })
+    // From the first check on, the message follows every change.
+    if (name in errors) check(name, value)
+  }
+
+  function check(name: FieldName, value: string) {
+    setErrors((current) => ({ ...current, [name]: checks[name](value) }))
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -66,7 +71,7 @@ export function NewTicketPage() {
     try {
       const request: OpenTicketRequest = {
         customerName: values.customerName.trim(),
-        phone: cleanContact(values.phone),
+        phone: cleanPhone(values.phone),
         email: cleanContact(values.email),
         category: values.category as TicketCategory,
         subject: values.subject.trim(),
@@ -94,6 +99,10 @@ export function NewTicketPage() {
       value: values[name],
       error: errors[name],
       onChange: (event: { target: { value: string } }) => change(name, event.target.value),
+      // A field that was filled in is checked when the customer moves on. An empty one waits for sending.
+      onBlur: () => {
+        if (values[name]) check(name, values[name])
+      },
     }
   }
 

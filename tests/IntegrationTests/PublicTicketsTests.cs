@@ -66,10 +66,24 @@ public sealed class PublicTicketsTests : IClassFixture<DatabaseFixture>, IDispos
     [InlineData("customerName", "two\nlines")]
     [InlineData("email", null)]
     [InlineData("email", "not-an-email")]
+    [InlineData("email", "נועה@example.com")]
+    [InlineData("email", "noa@דוגמה.com")]
+    [InlineData("email", "noa@example")]
+    [InlineData("email", "noa cohen@example.com")]
+    [InlineData("email", "noa..cohen@example.com")]
+    [InlineData("email", ".noa@example.com")]
+    [InlineData("email", "noa@@example.com")]
+    [InlineData("email", "noa@example..com")]
+    [InlineData("email", "noa@-example.com")]
     [InlineData("phone", null)]
     [InlineData("phone", "")]
     [InlineData("phone", "call me")]
     [InlineData("phone", "12345")]
+    [InlineData("phone", "050-123456")]
+    [InlineData("phone", "050-12345678")]
+    [InlineData("phone", "1501234567")]
+    [InlineData("phone", "+972501234567")]
+    [InlineData("phone", "٠٥٠١٢٣٤٥٦٧")]
     [InlineData("category", null)]
     [InlineData("subject", null)]
     [InlineData("description", null)]
@@ -80,6 +94,38 @@ public sealed class PublicTicketsTests : IClassFixture<DatabaseFixture>, IDispos
         form[field] = value;
 
         await AssertInvalidAsync(await _client.PostAsJsonAsync(Url, form), field);
+    }
+
+    [Theory]
+    [InlineData("phone", "0501234567")]
+    [InlineData("phone", "050-123-4567")]
+    [InlineData("phone", "(050) 123 4567")]
+    [InlineData("email", "noa.cohen+shop@mail.example.co.il")]
+    [InlineData("email", "o'brien_1@example.museum")]
+    public async Task Usual_ways_to_write_contact_details_are_accepted(string field, string value)
+    {
+        var form = Form();
+        form[field] = value;
+
+        Assert.Equal(HttpStatusCode.Created, (await _client.PostAsJsonAsync(Url, form)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("phone", " ")]
+    [InlineData("phone", "0")]
+    [InlineData("email", "a")]
+    [InlineData("email", "a.")]
+    [InlineData("email", "a@a-")]
+    public async Task Very_long_contact_details_are_refused_quickly(string field, string repeated)
+    {
+        var form = Form();
+        form[field] = string.Concat(Enumerable.Repeat(repeated, 50_000 / repeated.Length)) + "!";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        var response = await _client.PostAsJsonAsync(Url, form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"Took {watch.Elapsed}.");
     }
 
     [Theory]

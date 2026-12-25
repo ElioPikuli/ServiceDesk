@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ServiceDesk.Api.Auth;
+using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data.Entities;
 
 namespace ServiceDesk.Api.Users;
@@ -16,6 +17,10 @@ public static class StaffAccounts
         const string emailTaken = "This email is already used.";
 
         email = email.Trim();
+        // The command that creates the first admin has no other check of the email.
+        if (!ContactFormats.IsEmail(email))
+            return (null, null, "This is not an email address such as name@example.com.");
+
         var user = new User
         {
             Name = name.Trim(),

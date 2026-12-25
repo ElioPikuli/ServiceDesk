@@ -13,7 +13,7 @@ public class CreateUserRequest
     [Required, MaxLength(User.MaxNameLength), PlainText]
     public string Name { get; init; } = "";
 
-    [Required, MaxLength(TicketLimits.Email), PlainText, EmailAddress]
+    [Required, MaxLength(TicketLimits.Email), EmailFormat]
     public string Email { get; init; } = "";
 
     [Required]

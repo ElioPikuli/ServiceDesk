@@ -15,7 +15,7 @@ public sealed class StaffCommandsTests(DatabaseFixture database) : IClassFixture
     [Fact]
     public async Task Creates_one_admin_who_must_replace_the_temporary_password()
     {
-        foreach (var (email, name) in new[] { ("", "מנהלת"), ("not-an-email", "מנהלת"), ("a@example.com", " ") })
+        foreach (var (email, name) in new[] { ("", "מנהלת"), ("not-an-email", "מנהלת"), ("מיכל@example.com", "מנהלת"), ("a@example.com", " ") })
         {
             var invalid = await CreateAsync(email, name);
             Assert.Null(invalid.Password);

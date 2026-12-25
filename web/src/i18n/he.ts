@@ -48,8 +48,8 @@ export const he = {
   fieldErrors: {
     required: 'צריך למלא את השדה הזה.',
     choose: 'צריך לבחור מהרשימה.',
-    phone: 'מספר הטלפון לא תקין. לדוגמה: 050-1234567',
-    email: 'כתובת האימייל לא תקינה. לדוגמה: name@example.com',
+    phone: 'צריך להזין מספר טלפון בן 10 ספרות. לדוגמה: 0501234567',
+    email: 'כתובת האימייל לא תקינה. כותבים אותה באנגלית, לדוגמה: name@example.com',
     invalid: 'הערך הזה לא תקין.',
     passwordTooShort: (min: number) => `הסיסמה צריכה לכלול לפחות ${min} תווים.`,
     tooLong: (limit: number, length: number) =>
