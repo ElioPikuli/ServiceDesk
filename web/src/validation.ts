@@ -10,7 +10,11 @@ export const limits = {
   subject: 200,
   description: 5000,
   messageBody: 5000,
+  userName: 100,
 }
+
+/** The same limits as PasswordRules in the API. */
+const password = { min: 12, max: 128 }
 
 /** Returns what is wrong with a text, or undefined if it is fine. */
 export function checkText(value: string, limit: number): string | undefined {
@@ -31,6 +35,12 @@ export function checkEmail(value: string): string | undefined {
     checkText(value, limits.email) ??
     (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact(value)) ? undefined : t.fieldErrors.email)
   )
+}
+
+export function checkNewPassword(value: string): string | undefined {
+  if (!value) return t.fieldErrors.required
+  if (value.length < password.min) return t.fieldErrors.passwordTooShort(password.min)
+  if (value.length > password.max) return t.fieldErrors.tooLong(password.max, value.length)
 }
 
 /**

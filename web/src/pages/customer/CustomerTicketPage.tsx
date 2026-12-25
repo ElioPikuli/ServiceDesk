@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { api, ApiError } from '../../api/client'
-import type { AuthorType, PublicTicket } from '../../api/types'
+import type { PublicTicket } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ButtonLink } from '../../components/ButtonLink'
 import { Alert, ErrorAlert, Loading } from '../../components/Feedback'
 import { TextAreaField } from '../../components/Field'
 import { StatusLabel } from '../../components/Labels'
+import { Message } from '../../components/Message'
 import { Page } from '../../components/Page'
-import { formatDateTime, t } from '../../i18n'
+import { useApi } from '../../hooks/useApi'
+import { t } from '../../i18n'
 import { paths } from '../../paths'
 import { checkText, limits } from '../../validation'
 
@@ -19,51 +21,13 @@ export function CustomerTicketPage() {
 }
 
 function CustomerTicket({ url }: { url: string }) {
-  const [ticket, setTicket] = useState<PublicTicket | null>(null)
-  const [loadError, setLoadError] = useState<unknown>(null)
-  /** Counts the answers shown, so a slow older answer never replaces a newer one. */
-  const shown = useRef(0)
-
-  const show = useCallback((latest: PublicTicket) => {
-    shown.current += 1
-    setTicket(latest)
-    setLoadError(null)
-  }, [])
-
-  const load = useCallback(
-    (signal?: AbortSignal) => {
-      const before = shown.current
-      return api.get<PublicTicket>(url, signal).then(
-        (latest) => {
-          if (shown.current === before) show(latest)
-        },
-        (error: unknown) => {
-          if (!signal?.aborted) setLoadError(error)
-        },
-      )
-    },
-    [url, show],
-  )
-
-  useEffect(() => {
-    const controller = new AbortController()
-    void load(controller.signal)
-
-    // No message tells the customer about an answer, so a tab they come back to must be up to date.
-    const refresh = () => {
-      if (document.visibilityState === 'visible') void load(controller.signal)
-    }
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      controller.abort()
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [load])
+  // No message tells the customer about an answer, so a tab they come back to must be up to date.
+  const { data: ticket, error, reload, replace } = useApi<PublicTicket>(url)
 
   if (!ticket) {
     return (
       <Page title={t.pages.customerTicket}>
-        {loadError === null ? <Loading /> : <LoadFailure error={loadError} onRetry={() => void load()} />}
+        {error === null ? <Loading /> : <LoadFailure error={error} onRetry={() => void reload()} />}
       </Page>
     )
   }
@@ -76,14 +40,20 @@ function CustomerTicket({ url }: { url: string }) {
           <StatusLabel status={ticket.status} /> {t.customerTicket.explanation[ticket.status]}
         </p>
       </div>
-      {loadError !== null && <ErrorAlert error={loadError} onRetry={() => void load()} />}
+      <ErrorAlert error={error} onRetry={() => void reload()} />
       <section className="conversation" aria-label={t.customerTicket.conversation}>
-        <Message author="Customer" body={ticket.description} createdAt={ticket.createdAt} />
+        <Message author={t.customerTicket.you} kind="customer" body={ticket.description} createdAt={ticket.createdAt} />
         {ticket.messages.map((message, index) => (
-          <Message key={index} author={message.authorType} body={message.body} createdAt={message.createdAt} />
+          <Message
+            key={index}
+            author={message.authorType === 'Customer' ? t.customerTicket.you : t.customerTicket.team}
+            kind={message.authorType === 'Customer' ? 'customer' : 'agent'}
+            body={message.body}
+            createdAt={message.createdAt}
+          />
         ))}
       </section>
-      <Reply url={url} closed={ticket.status === 'Closed'} onSent={show} onRefused={load} />
+      <Reply url={url} closed={ticket.status === 'Closed'} onSent={replace} onRefused={reload} />
     </Page>
   )
 }
@@ -98,20 +68,6 @@ function LoadFailure({ error, onRetry }: { error: unknown; onRetry: () => void }
     )
   }
   return <ErrorAlert error={error} onRetry={onRetry} />
-}
-
-function Message({ author, body, createdAt }: { author: AuthorType; body: string; createdAt: string }) {
-  return (
-    <article className={`message message-${author.toLowerCase()}`}>
-      <header>
-        <strong>{author === 'Customer' ? t.customerTicket.you : t.customerTicket.team}</strong>{' '}
-        <time dateTime={createdAt}>{formatDateTime(createdAt)}</time>
-      </header>
-      <p className="user-text" dir="auto">
-        {body}
-      </p>
-    </article>
-  )
 }
 
 interface ReplyProps {
@@ -173,7 +129,7 @@ function Reply({ url, closed, onSent, onRefused }: ReplyProps) {
         </>
       ) : (
         <>
-          {sendError !== null && <ErrorAlert error={sendError} />}
+          <ErrorAlert error={sendError} />
           {sent && <Alert kind="success">{t.customerTicket.sent}</Alert>}
           <div className="button-row">
             <Button type="submit" busy={busy}>

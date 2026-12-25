@@ -121,7 +121,7 @@ export function NewTicketPage() {
         </SelectField>
         <TextField {...field('subject')} label={t.newTicket.subject} hint={t.newTicket.subjectHint} autoComplete="off" />
         <TextAreaField {...field('description')} label={t.newTicket.description} />
-        {sendError !== null && <ErrorAlert error={sendError} />}
+        <ErrorAlert error={sendError} />
         <div className="button-row">
           <Button type="submit" busy={busy}>
             {busy ? t.newTicket.sending : t.newTicket.send}

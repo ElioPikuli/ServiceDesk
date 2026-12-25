@@ -1,12 +1,15 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { t } from './i18n'
 import { CrashPage } from './pages/CrashPage'
 import { CustomerTicketPage } from './pages/customer/CustomerTicketPage'
 import { NewTicketPage } from './pages/customer/NewTicketPage'
 import { TicketSentPage } from './pages/customer/TicketSentPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { PublicLayout } from './pages/PublicLayout'
+import { ChangePasswordPage } from './pages/staff/ChangePasswordPage'
+import { LoginPage } from './pages/staff/LoginPage'
+import { TicketPage } from './pages/staff/ticket/TicketPage'
+import { TicketListPage } from './pages/staff/TicketListPage'
+import { UsersPage } from './pages/staff/UsersPage'
 import { StaffLayout } from './pages/StaffLayout'
 import { paths } from './paths'
 import { RequireAdmin, RequireLogin } from './session/guards'
@@ -39,16 +42,16 @@ export const router = createBrowserRouter([
           {
             Component: StaffLayout,
             children: [
-              { path: paths.login, element: <PlaceholderPage title={t.pages.login} /> },
+              { path: paths.login, Component: LoginPage },
               {
                 Component: RequireLogin,
                 children: [
-                  { path: paths.changePassword, element: <PlaceholderPage title={t.pages.changePassword} /> },
-                  { path: paths.tickets, element: <PlaceholderPage title={t.pages.tickets} /> },
-                  { path: paths.ticket, element: <PlaceholderPage title={t.pages.ticket} /> },
+                  { path: paths.changePassword, Component: ChangePasswordPage },
+                  { path: paths.tickets, Component: TicketListPage },
+                  { path: paths.ticket, Component: TicketPage },
                   {
                     Component: RequireAdmin,
-                    children: [{ path: paths.users, element: <PlaceholderPage title={t.pages.users} /> }],
+                    children: [{ path: paths.users, Component: UsersPage }],
                   },
                   { path: `${paths.tickets}/*`, element: <NotFoundPage forStaff /> },
                 ],

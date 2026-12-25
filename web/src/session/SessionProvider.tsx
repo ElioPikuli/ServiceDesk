@@ -13,6 +13,7 @@ type State = { status: 'loading' } | { status: 'failed'; error: unknown } | { st
 export function SessionProvider() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [attempt, setAttempt] = useState(1)
+  const [choseToLeave, setChoseToLeave] = useState(false)
 
   const setSession = useCallback((session: StaffSession | null) => {
     setCsrfToken(session?.csrfToken ?? null)
@@ -35,6 +36,15 @@ export function SessionProvider() {
     }
   }, [attempt, setSession])
 
+  const logIn = useCallback(
+    async (email: string, password: string) => {
+      const session = await api.post<StaffSession>('/api/auth/login', { email, password })
+      setChoseToLeave(false)
+      setSession(session)
+    },
+    [setSession],
+  )
+
   const logOut = useCallback(async () => {
     try {
       await api.post('/api/auth/logout')
@@ -42,11 +52,15 @@ export function SessionProvider() {
       // Already logged out on the server, which is what was asked for.
       if (!isLoggedOut(error)) throw error
     }
+    setChoseToLeave(true)
     setSession(null)
   }, [setSession])
 
   const session = state.status === 'ready' ? state.session : null
-  const value = useMemo(() => ({ session, logOut }), [session, logOut])
+  const value = useMemo(
+    () => ({ session, choseToLeave, logIn, logOut, update: setSession }),
+    [session, choseToLeave, logIn, logOut, setSession],
+  )
 
   if (state.status !== 'ready') {
     return (
