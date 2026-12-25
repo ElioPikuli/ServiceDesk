@@ -322,7 +322,7 @@ public sealed class StaffTicketsTests : IClassFixture<DatabaseFixture>, IAsyncLi
         // The other change is not committed yet, so this request still loads the old version
         // and passes the first check. Its save then waits for the other change to finish.
         var request = PatchAsync(ticket.Id, new { version = ticket.Version, priority = "High" });
-        await WaitUntilASaveIsBlockedAsync();
+        await _database.WaitUntilARequestIsBlockedAsync();
         await transaction.CommitAsync();
 
         Assert.Equal(HttpStatusCode.Conflict, (await request).StatusCode);
@@ -469,21 +469,6 @@ public sealed class StaffTicketsTests : IClassFixture<DatabaseFixture>, IAsyncLi
     {
         await using var db = _database.CreateContext();
         return await db.Tickets.Include(t => t.Messages).Include(t => t.Events).SingleAsync(t => t.Id == id);
-    }
-
-    private async Task WaitUntilASaveIsBlockedAsync()
-    {
-        await using var db = _database.CreateContext();
-        for (var attempt = 0; attempt < 100; attempt++)
-        {
-            if (await db.Database.SqlQuery<int>(
-                $"""SELECT count(*)::int AS "Value" FROM pg_locks WHERE NOT granted""").SingleAsync() > 0)
-            {
-                return;
-            }
-            await Task.Delay(50);
-        }
-        Assert.Fail("No save was blocked.");
     }
 
     private async Task<List<JsonElement>> ListAsync(string query) =>
