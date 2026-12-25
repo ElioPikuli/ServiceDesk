@@ -1,6 +1,28 @@
+# Runs the whole app on your own computer, with invented sample data: docker compose up
+# Never use this file for real customers. Its passwords are public.
 name: servicedesk
 
 services:
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Development allows logging in without HTTPS and allows the sample data.
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=db;Database=servicedesk;Username=servicedesk;Password=local-dev-only
+    # Creates the tables and the sample data if they are missing, then starts the app.
+    entrypoint: ["sh", "-c", "dotnet ServiceDesk.Api.dll --seed && exec dotnet ServiceDesk.Api.dll"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      # The image has no curl, so bash asks for /health by itself.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '^Healthy' <&3"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
   db:
     image: postgres:18-alpine
     environment:

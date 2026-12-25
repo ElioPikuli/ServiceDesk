@@ -1,0 +1,12 @@
+# Only what the Dockerfile needs. This also keeps private files out of the image.
+*
+!global.json
+!Directory.Build.props
+!src/Api
+!web
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.env*
+**/.DS_Store
