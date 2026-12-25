@@ -1,12 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Api.Auth;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Data;
-using ServiceDesk.Api.Data.Entities;
+using ServiceDesk.Api.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,19 +53,9 @@ if (args.Contains("--seed"))
     return;
 }
 
-// "dotnet run --project src/Api -- --create-admin EMAIL NAME" creates the first admin and exits.
-var createAdmin = Array.IndexOf(args, "--create-admin");
-if (createAdmin >= 0)
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var (password, error) = await FirstAdmin.CreateAsync(
-        scope.ServiceProvider.GetRequiredService<UserManager<User>>(),
-        args.ElementAtOrDefault(createAdmin + 1) ?? "",
-        string.Join(' ', args.Skip(createAdmin + 2)));
-    Console.WriteLine(error ?? $"Admin created. Temporary password, shown only now: {password}");
-    Environment.ExitCode = error is null ? 0 : 1;
+// "--create-admin EMAIL NAME" and "--reset-password EMAIL" change one user and exit.
+if (await StaffCommands.TryRunAsync(app.Services, args))
     return;
-}
 
 // Errors and empty 4xx/5xx responses are returned as problem details.
 app.UseExceptionHandler(new ExceptionHandlerOptions

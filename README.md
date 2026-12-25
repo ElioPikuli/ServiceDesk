@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The API lets customers open, view and answer tickets, and lets staff log in and handle them. There are no screens yet, and staff users cannot be managed yet.
+> **Status: early development.** The API is complete for the first version: customers open, view and answer tickets, staff handle them, and admins manage users. There are no screens yet.
 
 ## Planned for the first version
 
@@ -67,6 +67,12 @@ dotnet run --project src/Api -- --create-admin EMAIL "FULL NAME"
 ```
 
 The command prints a temporary password once, and the admin must replace it at the first login. It does nothing if there is already an active admin.
+
+If the only admin forgets their password, this sets a new temporary one and logs them out everywhere:
+
+```bash
+dotnet run --project src/Api -- --reset-password EMAIL
+```
 
 ## Change the database
 
