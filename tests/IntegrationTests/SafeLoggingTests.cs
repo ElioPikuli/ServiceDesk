@@ -32,6 +32,7 @@ public class SafeLoggingTests(DatabaseFixture database) : IClassFixture<Database
 
         var opened = await client.PostAsJsonAsync(Url, Form);
         var token = (await opened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        await client.GetAsync($"/t/{token}");
         var viewed = await client.GetAsync($"{Url}/{token}");
         var replied = await client.PostAsJsonAsync($"{Url}/{token}/messages", new { body = "private-reply" });
         var invalid = await client.PostAsJsonAsync(Url, new { phone = "private-invalid" });

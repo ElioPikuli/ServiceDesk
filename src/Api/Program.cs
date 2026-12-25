@@ -57,6 +57,8 @@ if (args.Contains("--seed"))
 if (await StaffCommands.TryRunAsync(app.Services, args))
     return;
 
+app.UseWebPages();
+
 // Errors and empty 4xx/5xx responses are returned as problem details.
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
@@ -74,6 +76,7 @@ app.MapOpenApi();
 // Every controller needs a login unless it is marked [AllowAnonymous].
 app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
+app.MapWebPages();
 
 app.Run();
 

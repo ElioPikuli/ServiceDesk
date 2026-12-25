@@ -43,3 +43,17 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  image:
+    name: One-command run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --detach --wait
+      - name: The app answers and has its sample data
+        run: |
+          curl --fail --silent http://localhost:8080/ | grep '<div id="root">'
+          curl --fail --silent http://localhost:8080/api/public/tickets/dev-ticket-1 | grep '"number":1001'
+      - if: failure()
+        run: docker compose logs

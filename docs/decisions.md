@@ -256,3 +256,28 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** closing or deleting a ticket, replacing a link, disabling a user and resetting a password open a dialog that says what will happen. "Cancel" is selected first.
 - **Alternatives:** ask before every change.
 - **Reason:** people stop reading questions that appear too often. Other changes are easy to reverse and are in the history.
+
+## 43. The app is one Docker image
+
+- **Choice:** the image contains the API and the built front end, and runs without administrator rights.
+- **Alternatives:** separate images, or installing the parts on a server.
+- **Reason:** what is tested is exactly what runs online, and most hosting providers accept it. The image is built in stages, so the build tools are not part of it.
+
+## 44. The browser is told what a page may load
+
+- **Choice:** every answer carries a content security policy that allows scripts, styles and images only from the app itself, and forbids showing the app inside another site.
+- **Alternatives:** rely only on React, which already shows user text as plain text.
+- **Reason:** it is a second line of defence. If a mistake ever let a customer's text into a page as code, the browser would refuse to run it.
+
+## 45. The one-command setup runs in development mode
+
+- **Choice:** `docker compose up` uses the development environment, with sample data and logins without HTTPS.
+- **Alternatives:** production settings, with a certificate for the local computer.
+- **Reason:** it is meant for trying the app. In production, login works only over HTTPS and sample data is refused.
+
+## 46. Phone numbers have exactly 10 digits, and emails are in English letters
+
+- **Choice:** a phone number must have 10 digits and start with 0. The form turns `+972` into `0`. An email needs English letters and a domain with a dot. The form checks a field when the customer leaves it, and the API checks everything again.
+- **Alternatives:** accept any length and any letters.
+- **Reason:** the phone number is how staff tell a customer about an answer, so a missing digit means they cannot be reached.
+- **Cost:** landlines such as 03-1234567 have 9 digits and are refused, and so are foreign numbers. Customers must give a mobile number, or a 10-digit number that starts with 07.

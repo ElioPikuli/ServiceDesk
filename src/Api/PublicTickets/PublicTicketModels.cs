@@ -9,12 +9,11 @@ public class OpenTicketRequest
     [Required, MaxLength(TicketLimits.CustomerName), PlainText]
     public string CustomerName { get; init; } = "";
 
-    [Required, MaxLength(TicketLimits.Email), PlainText, EmailAddress]
+    [Required, MaxLength(TicketLimits.Email), EmailFormat]
     public string Email { get; init; } = "";
 
-    /// <summary>Digits, spaces, dashes and brackets, with an optional leading plus.</summary>
-    [Required, MaxLength(TicketLimits.Phone)]
-    [RegularExpression(@"\+?[0-9(][0-9 ()\-]{6,}[0-9]", ErrorMessage = "The {0} field is not a valid phone number.")]
+    /// <summary>Ten digits starting with 0. Spaces, dashes and brackets between them are fine.</summary>
+    [Required, MaxLength(TicketLimits.Phone), PhoneFormat]
     public string Phone { get; init; } = "";
 
     [Required]
