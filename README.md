@@ -2,7 +2,7 @@
 
 A support ticket system for small businesses. Customers send requests, and staff handle them until they are closed.
 
-> **Status: early development.** The API is complete for the first version: customers open, view and answer tickets, staff handle them, and admins manage users. The customer screens work: the form, the confirmation page and the ticket page. The staff screens are still placeholders.
+> **Status: in development.** All screens of the first version work: customers open and follow tickets, staff handle them, and admins manage users. It is not online yet.
 
 ## Planned for the first version
 
@@ -46,7 +46,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. During development, http://localhost:5173/dev/components shows all shared parts of the screens on one page. The API itself is at http://localhost:5080, with its OpenAPI document at `/openapi/v1.json`.
+Open http://localhost:5173 for the customer form, or http://localhost:5173/staff for the staff pages. During development, http://localhost:5173/dev/components shows all shared parts of the screens on one page. The API itself is at http://localhost:5080, with its OpenAPI document at `/openapi/v1.json`.
 
 The sample tickets have fixed link tokens, `dev-ticket-1` to `dev-ticket-8`. For example, http://localhost:5173/t/dev-ticket-3 shows a ticket that waits for the customer.
 

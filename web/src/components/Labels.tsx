@@ -6,5 +6,5 @@ export function StatusLabel({ status }: { status: TicketStatus }) {
 }
 
 export function PriorityLabel({ priority }: { priority: TicketPriority }) {
-  return <span className={`label label-${priority.toLowerCase()}`}>{t.priority[priority]}</span>
+  return <span className={`label label-${priority.toLowerCase()}`}>{t.priorityLabel(t.priority[priority])}</span>
 }

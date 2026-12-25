@@ -8,11 +8,12 @@ import { useSession } from './session'
 
 /** Sends visitors to the login page, and users with a temporary password to replace it. */
 export function RequireLogin() {
-  const { session } = useSession()
+  const { session, choseToLeave } = useSession()
   const location = useLocation()
 
   if (!session) {
-    return <Navigate to={paths.login} replace state={{ from: location.pathname + location.search }} />
+    const from = choseToLeave ? undefined : location.pathname + location.search
+    return <Navigate to={paths.login} replace state={{ from }} />
   }
   if (session.mustChangePassword && location.pathname !== paths.changePassword) {
     return <Navigate to={paths.changePassword} replace />

@@ -15,3 +15,7 @@ export const paths = {
 export function customerTicketPath(token: string): string {
   return generatePath(paths.customerTicket, { token })
 }
+
+export function ticketPath(id: string): string {
+  return generatePath(paths.ticket, { id })
+}

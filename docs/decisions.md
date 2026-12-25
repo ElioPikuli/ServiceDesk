@@ -231,3 +231,28 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** the browser explains mistakes in Hebrew before sending. The API stays the one that decides.
 - **Alternatives:** show only the API's errors.
 - **Reason:** customers see what is wrong at once. The limits are written in both places, so a change must be made in both.
+
+## 39. The list's filters live in the page address
+
+- **Choice:** filters, search and page number are part of the address of the ticket list.
+- **Alternatives:** keep them in the page's memory.
+- **Reason:** "back" returns to the same list, and a filtered list can be saved or sent to a colleague.
+- **Note:** a search for a customer's name is then also in the address and the browser's history, so shared computers need care.
+
+## 40. An agent never loses a reply they are writing
+
+- **Choice:** text that wasn't sent is kept in the page's memory for each user and ticket. It survives a conflict, an expired login and going back to the list, but not closing the tab.
+- **Alternatives:** keep it in the browser's storage, or don't keep it.
+- **Reason:** a refused reply must not cost the agent their work. Text about customers should not stay on a computer after the tab is closed.
+
+## 41. Replies and internal notes look different while writing
+
+- **Choice:** the box turns yellow for a note, says who will see the text, and has its own button. Saved notes have the same colour.
+- **Alternatives:** a checkbox.
+- **Reason:** sending an internal note to a customer by mistake cannot be undone.
+
+## 42. Actions that cannot be undone ask first
+
+- **Choice:** closing or deleting a ticket, replacing a link, disabling a user and resetting a password open a dialog that says what will happen. "Cancel" is selected first.
+- **Alternatives:** ask before every change.
+- **Reason:** people stop reading questions that appear too often. Other changes are easy to reverse and are in the history.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '../components/Button'
 import { ErrorAlert } from '../components/Feedback'
 import { Layout } from '../components/Layout'
@@ -17,7 +17,7 @@ export function StaffLayout() {
       wide
       header={session && <StaffHeader onLogOutError={setLogOutError} />}
     >
-      {logOutError !== null && <ErrorAlert error={logOutError} />}
+      <ErrorAlert error={logOutError} />
       <Outlet />
     </Layout>
   )
@@ -49,7 +49,9 @@ function StaffHeader({ onLogOutError }: { onLogOutError: (error: unknown) => voi
         </nav>
       )}
       <div className="header-user">
-        <bdi>{session?.name}</bdi>
+        <Link to={paths.changePassword} title={t.pages.changePassword}>
+          <bdi>{session?.name}</bdi>
+        </Link>
         <Button variant="secondary" busy={busy} onClick={() => void handleLogOut()}>
           {t.staff.logout}
         </Button>

@@ -16,7 +16,7 @@ interface ControlProps {
 }
 
 export function TextField({ label, hint, error, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
-  const isLatin = input.type === 'email' || input.type === 'tel' || input.type === 'password' || input.type === 'url'
+  const isLatin = input.type === 'email' || input.type === 'tel' || input.type === 'password'
   return (
     <Field label={label} hint={hint} error={error} required={input.required}>
       {(control) => <input dir={isLatin ? 'ltr' : 'auto'} {...input} {...control} />}

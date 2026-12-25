@@ -15,6 +15,14 @@ export function formatDateTime(value: string): string {
   return dateTime.format(new Date(value))
 }
 
+/** Shows how long ago something happened, such as "לפני 3 ימים". */
+export function formatAgo(value: string): string {
+  const minutes = Math.max(1, Math.floor((Date.now() - new Date(value).getTime()) / 60_000))
+  if (minutes < 60) return t.ago.minutes(minutes)
+  if (minutes < 24 * 60) return t.ago.hours(Math.floor(minutes / 60))
+  return t.ago.days(Math.floor(minutes / (24 * 60)))
+}
+
 /** Explains an error in words that suit any page. */
 export function errorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return t.errors.server
