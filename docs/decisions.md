@@ -159,3 +159,27 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** ticket details include `nextStatuses`, worked out from the status rules.
 - **Alternatives:** repeat the rules in the front end.
 - **Reason:** the rules stay in one place, and the screen cannot offer a change that the API would refuse.
+
+## 27. Agents get their own small list of names
+
+- **Choice:** `GET /api/users/assignees` returns only the names of active staff. Everything else under `/api/users` is for admins.
+- **Alternatives:** one user list that hides some fields from agents.
+- **Reason:** agents need names to assign tickets, but not emails or roles. Separate endpoints cannot leak a field by mistake.
+
+## 28. The last active admin is protected
+
+- **Choice:** the last active admin cannot be disabled or made an agent. The active admins are locked in the database while such a change is saved.
+- **Alternatives:** check without a lock.
+- **Reason:** without the lock, two admins could disable each other at the same moment and leave nobody in charge.
+
+## 29. A forgotten password is replaced by a temporary one
+
+- **Choice:** an admin can reset any user's password. If the only admin forgets theirs, `--reset-password` does the same from the server.
+- **Alternatives:** a "forgot password" page that sends an email.
+- **Reason:** this version sends no emails, and a command on the server adds nothing to the website that could be attacked. Whoever can run it can already read the database.
+
+## 30. One table lists who may do what
+
+- **Choice:** a test tries every endpoint as an anonymous visitor, a customer, an agent and an admin, and fails if an endpoint is missing from its table.
+- **Alternatives:** permission tests next to each feature.
+- **Reason:** a new endpoint cannot be added without deciding who may use it.
