@@ -213,3 +213,21 @@ Each entry gives the choice, the alternatives and the reason.
 - **Choice:** pages tell the browser never to send their address to other sites, and ask search engines not to list them.
 - **Alternatives:** the browser's default behaviour.
 - **Reason:** a customer's address contains their private token.
+
+## 36. The confirmation page gets the private link through the browser's history
+
+- **Choice:** after sending the form, the token is passed to the confirmation page in the history entry, not in the address. The form is removed from the history.
+- **Alternatives:** put the token in the confirmation page's address, or keep it in the browser's storage.
+- **Reason:** reloading the page still shows the link, "back" cannot send the form twice, and no copy of the token is left in storage.
+
+## 37. The customer's page updates when they come back to it
+
+- **Choice:** the ticket is loaded again whenever its tab becomes visible.
+- **Alternatives:** update only when the page is reloaded, or ask the server every few seconds.
+- **Reason:** this version sends no messages, and phones keep old tabs open for days. Without this, a customer could look at an old page and think there is no answer.
+
+## 38. Forms are checked in the browser and again by the API
+
+- **Choice:** the browser explains mistakes in Hebrew before sending. The API stays the one that decides.
+- **Alternatives:** show only the API's errors.
+- **Reason:** customers see what is wrong at once. The limits are written in both places, so a change must be made in both.
